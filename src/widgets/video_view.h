@@ -122,6 +122,7 @@ private:
     int                                mFrameHeight{ 0 };
     int64_t                            mLastNotifyMs{ 0 };
     bool                               mPolling{ false };
+    Cairo::RefPtr<Cairo::ImageSurface> mCoverSurface;
     OnPlayStatusChange                 mChangeCallback;
 };
 

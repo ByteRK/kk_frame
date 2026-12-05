@@ -2,7 +2,7 @@
  * @Author: Ricken
  * @Email: me@ricken.cn
  * @Date: 2025-12-24 10:07:01
- * @LastEditTime: 2026-10-08 14:41:15
+ * @LastEditTime: 2026-12-05 18:33:37
  * @FilePath: /kk_frame/src/widgets/video_view.cc
  * @Description: 视频播放组件
  * @BugList:
@@ -125,6 +125,7 @@ bool VideoView::resume() {
 /// @brief 停止播放
 /// @note 会释放播放资源，并取消挂起的起播请求与事件轮询
 void VideoView::over() {
+    LOGI("video over: status=%d", mStatus);
     stopPolling();
     mPendingPlay = false;
     mCoverShowing = false;
@@ -236,13 +237,20 @@ void VideoView::setPointsFile(const std::string& fpath) {
 ///       VM_FRAME 在首个真实帧上屏后自动撤下，VM_OVERLAY 在起播后自动撤下。
 void VideoView::setCoverImage(const std::string& path) {
     if (path.empty()) {
+        mCoverSurface = nullptr;
         mCoverShowing = false;
         invalidate();
         return;
     }
 
-    setImageResource(path);
-    mCoverShowing = true;
+    mCoverSurface = getContext()->loadImage(path);
+    if (mCoverSurface == nullptr) {
+        LOGW("video cover image not found: %s", path.c_str());
+        mCoverShowing = false;
+    } else {
+        setImageBitmap(mCoverSurface);
+        mCoverShowing = true;
+    }
     invalidate();
 }
 
@@ -326,13 +334,22 @@ void VideoView::onVideoStatus(int status, double duration, double position) {
 
     // 后端在状态事件里携带的 duration/position 语义并不统一：
     //  - x64(ffmpeg) / generic(mp) 携带真实时长与进度；
-    //  - rk3506(rkadk) 的 setStatus 只回填 position=0（进度靠 onTick 轮询 getPosition 补上）。
-    // 因此用「> 0」作有效值判定，避免把占位的 0 当真实进度、覆盖掉轮询得到的位置。
+    //  - rk3506(rkadk) 的 setStatus 只回填缓存值，首次可能还是 0。
+    // 因此 duration 缺失时主动向播放器查询一次，避免进度条分母为 0、进度一直不刷新。
+    if (duration <= 0 && mPlayer != nullptr) duration = mPlayer->getDuration();
     if (duration > 0)  mDuration = duration;
     if (position > 0) mProgress = position;
+    LOGI("video status: %d duration=%.0f position=%.0f", status, mDuration, mProgress);
 
-    // 结束统一归位到总时长（部分后端 EOF 回填的 position 为 0）
-    if (status == VS_OVER) mProgress = mDuration;
+    if (status == VS_OVER) {
+        // 结束统一归位到总时长（部分后端 EOF 回填的 position 为 0）
+        mProgress = mDuration;
+        // 结束时切回封面，保持画面稳定（部分后端 VO 图层在 EOF 后会黑屏）
+        if (mCoverSurface != nullptr) {
+            setImageBitmap(mCoverSurface);
+            mCoverShowing = true;
+        }
+    }
 
     // overlay 后端没有帧回调，起播即撒下封面；VM_FRAME 由首个真实帧撒下，避免闪黑
     if (status == VS_PLAY && video::VideoPlayer::getMode() == video::VM_OVERLAY) mCoverShowing = false;
@@ -457,18 +474,28 @@ void VideoView::syncGeometry() {
     geometry.y = location[1];
     geometry.w = w;
     geometry.h = h;
-    geometry.rotation = WindowManager::getInstance().getDisplayRotation() * 90;
+    // 视频层直接输出到面板的物理坐标系，必须与 UI 的硬件旋转保持同一角度：
+    // libtvhal 在 GFX 层读取 DISPLAY_ROTATE 做 RGA 旋转，而 WindowManager 的 -R 旋转
+    // 在板端启动脚本中固定为 0，不能作为依据。
+    // 优先级：DISPLAY_ROTATE（与 UI 实际输出一致）> VIDEO_ROTATION（兼容旧配置）> -R。
+    int rotation = 0;
+    if (EnvUtils::getInt("DISPLAY_ROTATE", rotation)) {
+        LOGI("video rotation follows DISPLAY_ROTATE: %d", rotation);
+    } else if (EnvUtils::getInt("VIDEO_ROTATION", rotation)) {
+        LOGI("video rotation override: %d", rotation);
+    } else {
+        rotation = WindowManager::getInstance().getDisplayRotation() * 90;
+    }
+    if (rotation != 0 && rotation != 90 && rotation != 180 && rotation != 270) {
+        LOGW("invalid video rotation %d, fallback to 0", rotation);
+        rotation = 0;
+    }
+
+    // screenSize 取自 getRealSize()，在 rk3506 上为旋转后的逻辑尺寸（如 1920x440），
+    // 视频后端的窗口换算依赖该语义
+    geometry.rotation = rotation;
     geometry.screenWidth = screenSize.x;
     geometry.screenHeight = screenSize.y;
-
-    int rotation = 0;
-    if (
-        EnvUtils::getInt("VIDEO_ROTATION", rotation) &&
-        (rotation == 0 || rotation == 90 || rotation == 180 || rotation == 270)
-        ) {
-        geometry.rotation = rotation;
-        LOGI("video rotation override: %d", rotation);
-    }
 
     if (mGeometry.x == geometry.x && mGeometry.y == geometry.y
         && mGeometry.w == geometry.w && mGeometry.h == geometry.h

@@ -49,9 +49,9 @@ namespace video {
     /// @brief 视频窗口信息
     typedef struct {
         int x, y, w, h;   // 控件在窗口中的位置与尺寸
-        int rotation;     // 屏幕旋转角度：0/90/180/270
-        int screenWidth;  // 屏幕宽（未旋转）
-        int screenHeight; // 屏幕高（未旋转）
+        int rotation;     // 面板/UI 硬件旋转角度（DISPLAY_ROTATE）：0/90/180/270
+        int screenWidth;  // 屏幕逻辑宽（getRealSize，已应用旋转后的 UI 坐标系）
+        int screenHeight; // 屏幕逻辑高（getRealSize，已应用旋转后的 UI 坐标系）
     } VideoGeometry;
 
     /// @brief 单帧图像，生命周期由 releaseFrame 结束

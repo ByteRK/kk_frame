@@ -53,7 +53,8 @@ namespace video {
          * rkadk player 自己持有 VO 图层并把解码结果直接送给显示，所以：
          *  - 输出模式是 VM_OVERLAY，上层只负责挖洞；
          *  - 窗口与旋转只在 RKADK_PLAYER_Create 时被消费，几何变化必须重建播放器；
-         *  - Create/Prepare 比较耗时，放在子线程里做，避免卡住 UI。
+         *  - Create/Prepare 比较耗时，放在子线程里做，避免卡住 UI；
+         *  - 音频只支持 MP3/WAV/PCM A-law，AAC 音轨会被 rkadk 拒绝，表现为无声。
          */
         class VideoPlayerRkadk : public VideoPlayerBase {
         public:
@@ -249,6 +250,11 @@ namespace video {
                 return;
             }
 
+            /* Prepare 后即可取到总时长；放进状态事件，进度条才有分母 */
+            RKADK_U32 duration = 0;
+            if (RKADK_PLAYER_GetDuration(player, &duration) == RKADK_SUCCESS && duration > 0)
+                mDuration = duration;
+
             {
                 std::lock_guard<std::mutex> lock(mApiLock);
                 if (mAbort) {
@@ -380,7 +386,9 @@ namespace video {
         double VideoPlayerRkadk::getPosition() const {
             std::lock_guard<std::mutex> lock(mApiLock);
             if (mPlayer == nullptr) return 0;
-            return static_cast<double>(RKADK_PLAYER_GetCurrentPosition(mPlayer)); /* 单位 ms */
+            const RKADK_S64 position = RKADK_PLAYER_GetCurrentPosition(mPlayer);
+            /* rkadk 在非 PLAY/PAUSE 状态会返回 RKADK_FAILURE(-1)，这里统一按 0 处理 */
+            return position > 0 ? static_cast<double>(position) : 0.0; /* 单位 ms */
         }
 
         bool VideoPlayerRkadk::pullFrame(VideoFrame& frame) {
@@ -396,7 +404,13 @@ namespace video {
         /* ---------------------------------- 配置与几何 ---------------------------------- */
 
         void VideoPlayerRkadk::makeVoWindow(RKADK_U32& rotation, int& x, int& y, int& w, int& h) const {
-            /* 面板方向与 UI 相反，视频图层需要按旋转角把窗口转置并重新定位 */
+            /* UI 由 libtvhal 按 DISPLAY_ROTATE 用 RGA 旋转后输出到面板，
+             * 而 rkadk 视频层直接写面板物理坐标，所以这里必须做同样的旋转：
+             *  - 90 : 画面顺时针 90°，窗口按物理宽高转置
+             *  - 180: 画面旋转 180°
+             *  - 270: 画面顺时针 270°（逆时针 90°），窗口按物理宽高转置
+             * mGeometry.screenWidth/Height 是 getRealSize() 返回的逻辑尺寸，
+             * 在 90/270 下等于物理宽高交换后的值。 */
             rotation = 0;
             x = mGeometry.x;
             y = mGeometry.y;
@@ -405,11 +419,12 @@ namespace video {
 
             switch (mGeometry.rotation) {
             case 90: {
-                rotation = 3;
+                /* (x,y) -> (screenHeight - y - h, x)，宽高交换 */
+                rotation = 1;
                 std::swap(w, h);
-                const int t = x;
-                x = y;
-                y = mGeometry.screenHeight - t - h;
+                const int t = y;
+                y = x;
+                x = mGeometry.screenHeight - t - w;
             } break;
             case 180:
                 rotation = 2;
@@ -417,11 +432,12 @@ namespace video {
                 y = mGeometry.screenHeight - y - h;
                 break;
             case 270: {
-                rotation = 1;
+                /* (x,y) -> (y, screenWidth - x - w)，宽高交换 */
+                rotation = 3;
                 std::swap(w, h);
-                const int t = y;
-                y = x;
-                x = mGeometry.screenWidth - t - w;
+                const int t = x;
+                x = y;
+                y = mGeometry.screenWidth - t - h;
             } break;
             default:
                 break;
