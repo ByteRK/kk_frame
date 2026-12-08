@@ -7,7 +7,7 @@ APP_PATH=$(cd "$SCRIPT_DIR/.." && pwd)
 export LANG="zh_CN.UTF-8"
 export TZ="Asia/Shanghai"
 
-export LD_LIBRARY_PATH="${APP_PATH}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+export LD_LIBRARY_PATH="${APP_PATH}/lib:${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 export FONTCONFIG_PATH="${APP_PATH}/fonts"
 
 export SCREEN_MARGINS="0,0,0,0"
