@@ -2,7 +2,7 @@
  * @Author: Ricken
  * @Email: me@ricken.cn
  * @Date: 2024-05-23 00:04:17
- * @LastEditTime: 2026-06-25 14:36:00
+ * @LastEditTime: 2026-12-21 14:46:28
  * @FilePath: /kk_frame/src/app/page/view/page_demo.cc
  * @Description: 框架演示主页面（建议保留）
  * @BugList:
@@ -14,6 +14,8 @@
 #include "page_demo.h"
 #include "wind_mgr.h"
 #include "chinese_calendar.h"
+
+#include "library_config.h"
 
 PAGE_REGISTER(PAGE_DEMO, DemoPage);
 
@@ -35,6 +37,11 @@ void DemoPage::setView() {
             if (text == "Factory") {
                 g_windMgr->showPage(PAGE_FACTORY);
             }
+#if PRJ_LIB_ENABLED(EGG)
+            else if (text == "egg") {
+                g_windMgr->showPage(PAGE_EGG);
+            }
+#endif
         }, nullptr);
         g_window->showKeyboard("Factory", "Input Text~");
     });

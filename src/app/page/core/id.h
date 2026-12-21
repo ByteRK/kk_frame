@@ -24,6 +24,7 @@ namespace kk_frame {
         PAGE_OTA,          // OTA
 
         PAGE_FACTORY,      // 工厂页面
+        PAGE_EGG,          // 彩蛋页面（2048）
 
         PAGE_MAX,          // 页面类型数量
     } PAGE_TYPE;

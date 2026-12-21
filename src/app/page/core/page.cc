@@ -15,6 +15,9 @@
 #include "wind_mgr.h"
 #include <widget/imageview.h>
 
+/// @brief 默认构造（无布局资源，由子类自行构建视图树）
+PageBase::PageBase() :PBase() { }
+
 /// @brief 构造
 /// @param resource 资源路径
 PageBase::PageBase(std::string resource) :PBase(resource) { }

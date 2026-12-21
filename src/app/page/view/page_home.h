@@ -28,6 +28,10 @@ protected:
     void onAttach() override;
     void onDetach() override;
     void onTick(int64_t now) override;
+
+private:
+    int     mTapCount{ 0 };        // 标题连点计数（彩蛋入口）
+    int64_t mLastTapTime{ 0 };     // 上次点击时间（毫秒）
 };
 
 #endif // !__PAGE_HOME_H__

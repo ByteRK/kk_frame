@@ -21,6 +21,7 @@ class PageBase :public PBase {
 protected:
     bool mInitUIFinish{ false };    // UI是否初始化完成
 public:
+    PageBase();                     // 构造函数（无布局资源，由子类自行构建视图）
     PageBase(std::string resource); // 构造函数
     virtual ~PageBase();            // 析构函数
 

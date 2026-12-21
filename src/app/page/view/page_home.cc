@@ -14,6 +14,15 @@
 #include "page_home.h"
 #include "wind_mgr.h"
 
+#include <core/systemclock.h>
+
+#include "library_config.h"
+
+namespace {
+    const int     EGG_TAP_COUNT = 5;        // 触发彩蛋的连点次数
+    const int64_t EGG_TAP_INTERVAL = 800;   // 连点最大间隔（毫秒）
+}
+
 PAGE_REGISTER(PAGE_HOME, HomePage);
 
 HomePage::HomePage() :PageBase("@layout/page_home") {
@@ -31,6 +40,19 @@ bool HomePage::canAutoRecycle() const {
 }
 
 void HomePage::setView() {
+#if PRJ_LIB_ENABLED(EGG)
+    // 彩蛋入口：快速连点主页标题 5 次进入 2048 小游戏
+    click(AppRid::hello, [this](View&) {
+        const int64_t now = SystemClock::uptimeMillis();
+        if (mTapCount > 0 && now - mLastTapTime > EGG_TAP_INTERVAL) {
+            mTapCount = 0;
+        }
+        mLastTapTime = now;
+        if (++mTapCount < EGG_TAP_COUNT) return;
+        mTapCount = 0;
+        g_windMgr->showPage(PAGE_EGG);
+    });
+#endif
 }
 
 void HomePage::onAttach() {
@@ -39,6 +61,7 @@ void HomePage::onAttach() {
 
 void HomePage::onDetach() {
     stopTick();
+    mTapCount = 0;
 }
 
 void HomePage::onTick(int64_t now) {
