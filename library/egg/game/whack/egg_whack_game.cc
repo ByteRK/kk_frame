@@ -29,7 +29,7 @@ EggGameInfo EggWhackGame::info() {
     info.name = "打地鼠";
     info.category = "街机";
     info.desc = "限时敲击冒头地鼠";
-    info.hint = "方向键 / 回车敲击";
+    info.hint = "点击地鼠敲击";
     info.icon = "WHACK";
     info.accent = egg::style::ARGB_ORANGE;
     return info;
@@ -49,7 +49,7 @@ void EggWhackGame::buildUI() {
 
     mView = new WhackView(0, 0);
     GamePanel panel = createGamePanel("打地鼠", "WHACK-A-MOLE", "得分", "时间",
-        "方向键 / WASD 移动锤子\n回车 / 点击地鼠敲击\nESC 返回游戏列表");
+        "点击地鼠敲击 / 方向键移动\n30 秒内尽可能多敲几只");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mTimeText = panel.extraValue;
@@ -94,7 +94,7 @@ void EggWhackGame::updateState(int score, int seconds) {
     if (mTimeText) mTimeText->setText(std::to_string(seconds));
 
     if (seconds <= 0) {
-        if (mSubtitle) mSubtitle->setText("时间到！按回车重开");
+        if (mSubtitle) mSubtitle->setText("时间到！点击棋盘重开");
     } else if (score == 0 && seconds == TOTAL_SECONDS) {
         if (mSubtitle) mSubtitle->setText("WHACK-A-MOLE");
         startTick(TICK_MS);

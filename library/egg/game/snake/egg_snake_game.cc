@@ -32,7 +32,7 @@ EggGameInfo EggSnakeGame::info() {
     info.name = "贪吃蛇";
     info.category = "街机";
     info.desc = "吃豆变长，别撞墙";
-    info.hint = "方向键 / WASD 转向";
+    info.hint = "滑动 / 方向键转向";
     info.icon = "SNAKE";
     info.accent = egg::style::ARGB_GREEN;
     return info;
@@ -52,7 +52,7 @@ void EggSnakeGame::buildUI() {
 
     mView = new SnakeView(0, 0);
     GamePanel panel = createGamePanel("贪吃蛇", "SNAKE", "得分", "最高",
-        "方向键 / WASD 转向\n点击棋盘滑动也可转向\nESC 返回游戏列表");
+        "在棋盘上滑动 / 方向键转向\n吃到食物变长，别撞墙");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mBestText = panel.extraValue;
@@ -94,7 +94,7 @@ bool EggSnakeGame::onKeyEvent(cdroid::KeyEvent& evt) {
 void EggSnakeGame::onTick() {
     mView->step();
     if (mView->isGameOver()) {
-        if (mSubtitle) mSubtitle->setText("撞墙了！按回车重开");
+        if (mSubtitle) mSubtitle->setText("撞墙了！点击棋盘重开");
         stopTick();
         return;
     }

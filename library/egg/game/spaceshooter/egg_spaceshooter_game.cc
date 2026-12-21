@@ -28,7 +28,7 @@ EggGameInfo EggSpaceShooterGame::info() {
     info.name = "打飞机";
     info.category = "街机";
     info.desc = "击落来袭的外星舰队";
-    info.hint = "方向键移动 · 空格射击";
+    info.hint = "拖动移动 · 按住射击";
     info.icon = "INVADE";
     info.accent = egg::style::ARGB_CYAN;
     return info;
@@ -47,7 +47,7 @@ void EggSpaceShooterGame::buildUI() {
 
     mView = new SpaceShooterView(0, 0);
     GamePanel panel = createGamePanel("打飞机", "SPACE INVADERS", "得分", "生命",
-        "← → / A D 移动飞船\n空格 / 回车 发射子弹\n触摸左右拖动，轻点射击");
+        "拖动 / 方向键移动飞船\n按住 / 空格 连续射击");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mLivesText = panel.extraValue;

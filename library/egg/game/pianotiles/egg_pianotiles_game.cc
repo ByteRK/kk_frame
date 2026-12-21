@@ -29,7 +29,7 @@ EggGameInfo EggPianoTilesGame::info() {
     info.name = "别踩白块";
     info.category = "街机";
     info.desc = "看准节拍快速点击";
-    info.hint = "点击方块 · 空格敲击";
+    info.hint = "点击方块敲击";
     info.icon = "TILES";
     info.accent = egg::style::ARGB_CYAN;
     return info;
@@ -48,7 +48,7 @@ void EggPianoTilesGame::buildUI() {
 
     mView = new PianoTilesView(0, 0);
     GamePanel panel = createGamePanel("别踩白块", "PIANO TILES", "得分", "最高",
-        "点击落下的方块\n← → 选列 空格敲击\n方块落地即失败");
+        "点击落下的白块 / 空格敲击\n方块落地即失败");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mBestText = panel.extraValue;

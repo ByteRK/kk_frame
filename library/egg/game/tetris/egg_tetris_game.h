@@ -36,8 +36,19 @@ protected:
     void onTick() override;
 
 private:
+    enum HoldAction {
+        HOLD_NONE,
+        HOLD_LEFT,
+        HOLD_RIGHT,
+        HOLD_ROTATE,
+        HOLD_DOWN,
+    };
+
     void buildUI();
     void updateState(int score, int lines);
+    void applyHold(HoldAction action);
+    void startHold(HoldAction action);
+    void stopHold();
 
 private:
     TetrisView*       mView{ nullptr };
@@ -45,6 +56,8 @@ private:
     cdroid::TextView* mScoreText{ nullptr };
     cdroid::TextView* mLinesText{ nullptr };
     cdroid::TextView* mRestartBtn{ nullptr };
+    cdroid::Runnable  mHoldRunnable;
+    HoldAction        mHoldAction{ HOLD_NONE };
     int               mTickMs{ 520 };
 };
 

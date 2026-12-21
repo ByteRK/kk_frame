@@ -41,7 +41,7 @@ void EggLinkGame::buildUI() {
 
     mView = new LinkView(0, 0);
     GamePanel panel = createGamePanel("连连看", "LINK", "剩余", "配对",
-        "方向键移动 回车选择\n点击两个相同图案消除\nESC 返回游戏列表");
+        "点击两个相同图案消除\n连线不超过两次转弯即可");
     mSubtitle = panel.subtitle;
     mRemainText = panel.scoreValue;
     mPairsText = panel.extraValue;

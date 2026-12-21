@@ -31,7 +31,7 @@ EggGameInfo EggConnect4Game::info() {
     info.name = "四子棋";
     info.category = "棋牌";
     info.desc = "重力落子 · 人机 / 双人";
-    info.hint = "方向键选列 · M 切换模式";
+    info.hint = "先选列 · 再点确认落子";
     info.icon = "CONN4";
     info.accent = egg::style::ARGB_GREEN;
     return info;
@@ -48,7 +48,7 @@ void EggConnect4Game::buildUI() {
 
     mView = new Connect4View(0, 0);
     GamePanel panel = createGamePanel("四子棋", "CONNECT FOUR", "胜", "负",
-        "← → / A D 选择列\n回车 / 点击棋盘落子\nM 切换模式  ESC 返回游戏列表");
+        "先点选列，再点一次确认落子\n「模式」按钮切换人机 / 双人");
     mSubtitle = panel.subtitle;
     mScoreLabel = panel.scoreLabel;
     mExtraLabel = panel.extraLabel;

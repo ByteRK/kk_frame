@@ -48,7 +48,7 @@ void EggMinesweeperGame::buildUI() {
 
     mView = new MinesweeperView(0, 0);
     GamePanel panel = createGamePanel("扫雷", "MINESWEEPER", "余雷", "用时",
-        "点击翻开格子，长按插旗\n方向键移动 回车翻开 F 插旗\nESC 返回游戏列表");
+        "点击翻开，长按插旗\n首次翻开保证安全，避开地雷");
     mSubtitle = panel.subtitle;
     mFlagsText = panel.scoreValue;
     mTimeText = panel.extraValue;

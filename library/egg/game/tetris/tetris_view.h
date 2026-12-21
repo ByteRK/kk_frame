@@ -40,6 +40,7 @@ public:
     bool isGameOver() const { return mGameOver; }
     void setOnStateChange(OnStateChange cb) { mOnStateChange = std::move(cb); }
 
+    bool onTouchEvent(cdroid::MotionEvent& evt) override;
     void onDraw(cdroid::Canvas& canvas) override;
 
 private:
@@ -58,6 +59,9 @@ private:
     int   mScore{ 0 };
     int   mLines{ 0 };
     bool  mGameOver{ false };
+    bool  mTracking{ false };
+    float mDownX{ 0.f };
+    float mDownY{ 0.f };
     OnStateChange mOnStateChange{ nullptr };
 };
 

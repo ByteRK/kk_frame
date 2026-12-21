@@ -28,7 +28,7 @@ EggGameInfo EggFroggerGame::info() {
     info.name = "青蛙过河";
     info.category = "街机";
     info.desc = "躲开车流跳上浮木";
-    info.hint = "方向键 / 滑动移动";
+    info.hint = "滑动 / 轻点向上跳";
     info.icon = "FROG";
     info.accent = egg::style::ARGB_GREEN;
     return info;
@@ -47,7 +47,7 @@ void EggFroggerGame::buildUI() {
 
     mView = new FroggerView(0, 0);
     GamePanel panel = createGamePanel("青蛙过河", "FROGGER", "得分", "生命",
-        "方向键 / 滑动移动\n点击 / 回车 向上跳\n把 3 只青蛙送到家");
+        "滑动 / 方向键移动\n轻点向上跳，把 3 只青蛙送回家");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mLivesText = panel.extraValue;

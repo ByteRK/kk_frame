@@ -77,7 +77,7 @@ void SpaceShooterView::reset() {
     mWave = 1;
     mGameOver = false;
     mDragging = false;
-    mDragMoved = false;
+    mAutoFire = false;
     notifyState();
     invalidate();
 }
@@ -122,6 +122,7 @@ void SpaceShooterView::step(int deltaMs) {
 
     if (mFireCooldownMs > 0.f) mFireCooldownMs -= deltaMs;
     if (mInvulnMs > 0.f) mInvulnMs -= deltaMs;
+    if (mAutoFire) fire();
 
     // 玩家左右移动
     mPlayerX = std::max(28.f, std::min(WORLD_W - 28.f, mPlayerX + mMoveDir * 270.f * dt));
@@ -240,32 +241,29 @@ bool SpaceShooterView::onTouchEvent(cdroid::MotionEvent& evt) {
         getHeight() / static_cast<double>(WORLD_H));
     if (scale <= 0.0) return true;
     const double offX = (getWidth() - WORLD_W * scale) / 2.0;
-    const double offY = (getHeight() - WORLD_H * scale) / 2.0;
     const float wx = static_cast<float>((evt.getX() - offX) / scale);
 
-    switch (evt.getAction()) {
+    switch (evt.getActionMasked()) {
     case cdroid::MotionEvent::ACTION_DOWN:
         if (mGameOver) {
             reset();
             return true;
         }
+        // 单指操作：按住即自动射击，拖动即可移动飞船
         mDragging = true;
-        mDragMoved = false;
-        mDownX = wx;
+        mAutoFire = true;
+        fire();
         return true;
     case cdroid::MotionEvent::ACTION_MOVE:
         if (mDragging) {
-            if (std::fabs(wx - mDownX) > 10.f) mDragMoved = true;
             mPlayerX = std::max(28.f, std::min(WORLD_W - 28.f, wx));
             invalidate();
         }
         return true;
     case cdroid::MotionEvent::ACTION_UP:
-        if (mDragging && !mDragMoved) fire();
-        mDragging = false;
-        return true;
     case cdroid::MotionEvent::ACTION_CANCEL:
         mDragging = false;
+        mAutoFire = false;
         return true;
     default:
         return true;

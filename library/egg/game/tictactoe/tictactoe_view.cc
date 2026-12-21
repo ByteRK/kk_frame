@@ -43,6 +43,7 @@ void TicTacToeView::reset() {
     mCursor = 4;
     mResult = 0;
     mCurrentPlayer = 1;
+    mTouchPending = false;
     notifyState();
     invalidate();
 }
@@ -77,6 +78,7 @@ void TicTacToeView::moveCursor(int dx, int dy) {
     row = std::max(0, std::min(SIZE - 1, row + dy));
     col = std::max(0, std::min(SIZE - 1, col + dx));
     mCursor = row * SIZE + col;
+    mTouchPending = false;
     invalidate();
 }
 
@@ -151,11 +153,12 @@ void TicTacToeView::place(int index) {
 
 void TicTacToeView::confirm() {
     if (mResult != 0) return;
+    mTouchPending = false;
     place(mCursor);
 }
 
 bool TicTacToeView::onTouchEvent(cdroid::MotionEvent& evt) {
-    if (evt.getAction() != cdroid::MotionEvent::ACTION_UP) return true;
+    if (evt.getActionMasked() != cdroid::MotionEvent::ACTION_UP) return true;
     if (mResult != 0) {
         reset();
         return true;
@@ -176,8 +179,16 @@ bool TicTacToeView::onTouchEvent(cdroid::MotionEvent& evt) {
     if (col < 0 || col >= SIZE || row < 0 || row >= SIZE) return true;
 
     const int index = row * SIZE + col;
+    if (mTouchPending && mCursor == index) {
+        // 第二次点击同一格才确认落子，避免误触放错
+        mTouchPending = false;
+        place(index);
+        return true;
+    }
+    if (mBoard[index] != 0) return true;
     mCursor = index;
-    place(index);
+    mTouchPending = true;
+    invalidate();
     return true;
 }
 
@@ -241,6 +252,26 @@ void TicTacToeView::onDraw(cdroid::Canvas& canvas) {
         const int col = mCursor % SIZE;
         const double x = gx + col * cell;
         const double y = gy + row * cell;
+        if (mTouchPending) {
+            // 待确认落点：绘制半透明预览棋子
+            canvas.save();
+            canvas.set_color(mCurrentPlayer == 1 ? 0x8839E6FFu : 0x88FF4FA3u);
+            canvas.set_line_width(cell * 0.11);
+            canvas.set_line_cap(Cairo::Context::LineCap::ROUND);
+            if (mCurrentPlayer == 1) {
+                canvas.begin_new_path();
+                canvas.move_to(x + cell * 0.25, y + cell * 0.25);
+                canvas.line_to(x + cell * 0.75, y + cell * 0.75);
+                canvas.move_to(x + cell * 0.75, y + cell * 0.25);
+                canvas.line_to(x + cell * 0.25, y + cell * 0.75);
+                canvas.stroke();
+            } else {
+                canvas.begin_new_path();
+                canvas.arc(x + cell * 0.5, y + cell * 0.5, cell * 0.27, 0, 2.0 * M_PI);
+                canvas.stroke();
+            }
+            canvas.restore();
+        }
         drawRoundRect(canvas, x + px(3), y + px(3), cell - px(6), cell - px(6), cell * 0.08);
         canvas.set_color(ARGB_YELLOW);
         canvas.set_line_width(px(3));
@@ -250,6 +281,6 @@ void TicTacToeView::onDraw(cdroid::Canvas& canvas) {
         if (mResult == 1) title = mMode == MODE_AI ? "YOU WIN" : "X WINS";
         else if (mResult == 2) title = mMode == MODE_AI ? "AI WINS" : "O WINS";
         else title = "DRAW";
-        drawOverlay(canvas, left, top, side, side, title, "按回车 / 点击棋盘 重新开始");
+        drawOverlay(canvas, left, top, side, side, title, "点击棋盘 / 回车 重新开始");
     }
 }

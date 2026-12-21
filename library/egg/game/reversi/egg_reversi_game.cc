@@ -24,7 +24,7 @@ EggGameInfo EggReversiGame::info() {
     info.name = "翻转棋";
     info.category = "棋牌";
     info.desc = "夹子翻转 · 人机 / 双人";
-    info.hint = "方向键落子 · M 切换模式";
+    info.hint = "先点选 · 再点确认落子";
     info.icon = "REV";
     info.accent = egg::style::ARGB_PURPLE;
     return info;
@@ -41,7 +41,7 @@ void EggReversiGame::buildUI() {
 
     mView = new ReversiView(0, 0);
     GamePanel panel = createGamePanel("翻转棋", "REVERSI", "X", "O",
-        "方向键 / WASD 移动光标\n回车 / 点击棋盘落子\nM 切换模式  ESC 返回游戏列表");
+        "黄点处落子：先点选再确认\n「模式」按钮切换人机 / 双人");
     mSubtitle = panel.subtitle;
     mScoreLabel = panel.scoreLabel;
     mExtraLabel = panel.extraLabel;

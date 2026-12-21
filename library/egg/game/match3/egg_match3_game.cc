@@ -47,7 +47,7 @@ void EggMatch3Game::buildUI() {
 
     mView = new Match3View(0, 0);
     GamePanel panel = createGamePanel("三消", "MATCH 3", "得分", "时间",
-        "方向键移动 回车选择/交换\n点击或滑动相邻宝石交换\nESC 返回游戏列表");
+        "点击或滑动交换相邻宝石\n三个相同宝石连成线消除");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mTimeText = panel.extraValue;
@@ -92,7 +92,7 @@ void EggMatch3Game::updateState(int score, int timeLeft, int gameOver) {
     if (mTimeText) mTimeText->setText(std::to_string(timeLeft));
 
     if (mSubtitle) {
-        if (gameOver) mSubtitle->setText("时间到！按回车重开");
+        if (gameOver) mSubtitle->setText("时间到！点击棋盘重开");
         else mSubtitle->setText("MATCH 3");
     }
 

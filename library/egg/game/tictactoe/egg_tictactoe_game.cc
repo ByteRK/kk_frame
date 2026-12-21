@@ -31,7 +31,7 @@ EggGameInfo EggTicTacToeGame::info() {
     info.name = "井字棋";
     info.category = "棋牌";
     info.desc = "三子连线 · 人机 / 双人";
-    info.hint = "方向键落子 · M 切换模式";
+    info.hint = "先点选 · 再点确认落子";
     info.icon = "XO";
     info.accent = egg::style::ARGB_PINK;
     return info;
@@ -48,7 +48,7 @@ void EggTicTacToeGame::buildUI() {
 
     mView = new TicTacToeView(0, 0);
     GamePanel panel = createGamePanel("井字棋", "TIC TAC TOE", "胜", "负",
-        "方向键 / WASD 移动光标\n回车 / 点击棋盘落子\nM 切换模式  ESC 返回游戏列表");
+        "先点选，再点一次确认落子\n「模式」按钮切换人机 / 双人");
     mSubtitle = panel.subtitle;
     mScoreLabel = panel.scoreLabel;
     mExtraLabel = panel.extraLabel;

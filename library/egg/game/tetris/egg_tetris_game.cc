@@ -17,6 +17,7 @@
 
 #include <widget/textview.h>
 #include <widget/linearlayout.h>
+#include <view/motionevent.h>
 
 #include <algorithm>
 
@@ -31,18 +32,24 @@ EggGameInfo EggTetrisGame::info() {
     info.name = "俄罗斯方块";
     info.category = "街机";
     info.desc = "下落堆叠，消除整行";
-    info.hint = "方向键 / WASD 操作";
+    info.hint = "点击按钮 / 滑动操作";
     info.icon = "TETRIS";
     info.accent = egg::style::ARGB_PURPLE;
     return info;
 }
 
 EggTetrisGame::EggTetrisGame() : EggGame() {
+    mHoldRunnable = [this]() {
+        if (mHoldAction == HOLD_NONE) return;
+        applyHold(mHoldAction);
+        postDelayed(mHoldRunnable, 80);
+    };
     buildUI();
     startTick(BASE_INTERVAL);
 }
 
 EggTetrisGame::~EggTetrisGame() {
+    stopHold();
     stopTick();
 }
 
@@ -51,7 +58,7 @@ void EggTetrisGame::buildUI() {
 
     mView = new TetrisView(0, 0);
     GamePanel panel = createGamePanel("俄罗斯方块", "TETRIS", "得分", "消行",
-        "← → / A D 移动方块\n↑ / W 旋转    ↓ / S 加速下落\nESC 返回游戏列表");
+        "点击按钮或滑动棋盘操作\n← → 移动  ↑ 旋转  ↓ 下落");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mLinesText = panel.extraValue;
@@ -68,7 +75,60 @@ void EggTetrisGame::buildUI() {
         mView->reset();
     });
 
+    // 触摸控制按钮（按住可连续移动 / 下落）
+    cdroid::LinearLayout* touchRow = createBox(cdroid::LinearLayout::HORIZONTAL);
+    llp(touchRow)->topMargin = px(10);
+    panel.root->addView(touchRow);
+    auto makeCtrl = [this](const std::string& text, HoldAction action, int leftMargin) {
+        cdroid::TextView* btn = createButton(text, px(80), px(48));
+        llp(btn)->leftMargin = px(leftMargin);
+        btn->setOnTouchListener([this, action](View& v, cdroid::MotionEvent& evt) {
+            switch (evt.getActionMasked()) {
+            case cdroid::MotionEvent::ACTION_DOWN:
+                v.setPressed(true);
+                startHold(action);
+                return true;
+            case cdroid::MotionEvent::ACTION_UP:
+            case cdroid::MotionEvent::ACTION_CANCEL:
+                v.setPressed(false);
+                stopHold();
+                return true;
+            default:
+                return true;
+            }
+        });
+        return btn;
+    };
+    touchRow->addView(makeCtrl("←", HOLD_LEFT, 0));
+    touchRow->addView(makeCtrl("旋转", HOLD_ROTATE, 8));
+    touchRow->addView(makeCtrl("→", HOLD_RIGHT, 8));
+    touchRow->addView(makeCtrl("↓", HOLD_DOWN, 8));
+
     updateState(mView->getScore(), mView->getLines());
+}
+
+void EggTetrisGame::applyHold(HoldAction action) {
+    if (mView == nullptr || mView->isGameOver()) return;
+    switch (action) {
+    case HOLD_LEFT:   mView->moveLeft(); break;
+    case HOLD_RIGHT:  mView->moveRight(); break;
+    case HOLD_ROTATE: mView->rotate(); break;
+    case HOLD_DOWN:   mView->softDrop(); break;
+    default: break;
+    }
+}
+
+void EggTetrisGame::startHold(HoldAction action) {
+    stopHold();
+    mHoldAction = action;
+    applyHold(action);
+    const bool repeat = (action == HOLD_LEFT || action == HOLD_RIGHT || action == HOLD_DOWN);
+    if (repeat) postDelayed(mHoldRunnable, 220);
+}
+
+void EggTetrisGame::stopHold() {
+    removeCallbacks(mHoldRunnable);
+    mHoldAction = HOLD_NONE;
 }
 
 bool EggTetrisGame::onKeyEvent(cdroid::KeyEvent& evt) {
@@ -93,7 +153,7 @@ bool EggTetrisGame::onKeyEvent(cdroid::KeyEvent& evt) {
 void EggTetrisGame::onTick() {
     mView->step();
     if (mView->isGameOver()) {
-        if (mSubtitle) mSubtitle->setText("游戏结束，按回车重开");
+        if (mSubtitle) mSubtitle->setText("游戏结束，点击棋盘重开");
         stopTick();
         return;
     }

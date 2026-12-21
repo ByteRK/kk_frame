@@ -48,7 +48,7 @@ void EggFlappyGame::buildUI() {
 
     mView = new FlappyView(0, 0);
     GamePanel panel = createGamePanel("像素小鸟", "FLAPPY BIRD", "得分", "最高",
-        "点击屏幕 / 空格 拍翅\n撞到水管或地面会失败\nESC 返回游戏列表");
+        "点击屏幕 / 空格 拍翅\n穿过水管，撞到即失败");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mBestText = panel.extraValue;

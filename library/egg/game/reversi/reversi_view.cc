@@ -57,6 +57,7 @@ void ReversiView::reset() {
     mResult = 0;
     mCurrentPlayer = 1;
     mPassed = false;
+    mTouchPending = false;
     notifyState();
     invalidate();
 }
@@ -221,20 +222,23 @@ void ReversiView::moveCursor(int dx, int dy) {
     row = std::max(0, std::min(SIZE - 1, row + dy));
     col = std::max(0, std::min(SIZE - 1, col + dx));
     mCursor = row * SIZE + col;
+    mTouchPending = false;
     invalidate();
 }
 
 void ReversiView::confirm() {
     if (mResult != 0) return;
+    mTouchPending = false;
     place(mCursor / SIZE, mCursor % SIZE);
 }
 
 bool ReversiView::onTouchEvent(cdroid::MotionEvent& evt) {
-    if (evt.getAction() != cdroid::MotionEvent::ACTION_UP) return true;
+    if (evt.getActionMasked() != cdroid::MotionEvent::ACTION_UP) return true;
     if (mResult != 0) {
         reset();
         return true;
     }
+    if (mMode == MODE_AI && mCurrentPlayer != 1) return true;
     const double width = getWidth();
     const double height = getHeight();
     const double side = std::min(width, height);
@@ -248,8 +252,17 @@ bool ReversiView::onTouchEvent(cdroid::MotionEvent& evt) {
     if (x < 0 || y < 0 || x >= cell * SIZE || y >= cell * SIZE) return true;
     const int col = static_cast<int>(x / cell);
     const int row = static_cast<int>(y / cell);
-    mCursor = row * SIZE + col;
-    place(row, col);
+    if (!canPlace(row, col, mCurrentPlayer)) return true;
+    const int index = row * SIZE + col;
+    if (mTouchPending && mCursor == index) {
+        // 第二次点击同一位置才确认落子，避免误触放错
+        mTouchPending = false;
+        place(row, col);
+        invalidate();
+        return true;
+    }
+    mCursor = index;
+    mTouchPending = true;
     invalidate();
     return true;
 }
@@ -325,6 +338,19 @@ void ReversiView::onDraw(cdroid::Canvas& canvas) {
     if (mResult == 0) {
         const int r = mCursor / SIZE;
         const int c = mCursor % SIZE;
+        if (mTouchPending) {
+            // 待确认落点：显示半透明预览棋子
+            const double cx = gx + (c + 0.5) * cell;
+            const double cy = gy + (r + 0.5) * cell;
+            const double radius = cell * 0.40;
+            canvas.begin_new_path();
+            canvas.arc(cx, cy, radius, 0, 2.0 * M_PI);
+            canvas.set_color(mCurrentPlayer == 1 ? 0x8839E6FFu : 0x88FF4FA3u);
+            canvas.fill_preserve();
+            canvas.set_color(ARGB_YELLOW);
+            canvas.set_line_width(std::max(1.0, cell * 0.06));
+            canvas.stroke();
+        }
         drawRoundRect(canvas, gx + c * cell + cell * 0.04, gy + r * cell + cell * 0.04,
             cell * 0.92, cell * 0.92, cell * 0.10);
         canvas.set_color(ARGB_YELLOW);
@@ -335,6 +361,6 @@ void ReversiView::onDraw(cdroid::Canvas& canvas) {
         if (mResult == 3) title = "DRAW";
         else if (mMode == MODE_AI) title = mResult == 1 ? "YOU WIN" : "AI WINS";
         else title = mResult == 1 ? "X WINS" : "O WINS";
-        drawOverlay(canvas, left, top, side, side, title, "按回车 / 点击棋盘 重新开始");
+        drawOverlay(canvas, left, top, side, side, title, "点击棋盘 / 回车 重新开始");
     }
 }

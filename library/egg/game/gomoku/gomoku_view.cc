@@ -42,6 +42,7 @@ void GomokuView::reset() {
     mLastMove = -1;
     mResult = 0;
     mCurrentPlayer = 1;
+    mTouchPending = false;
     notifyState();
     invalidate();
 }
@@ -68,6 +69,7 @@ void GomokuView::moveCursor(int dx, int dy) {
     row = std::max(0, std::min(SIZE - 1, row + dy));
     col = std::max(0, std::min(SIZE - 1, col + dx));
     mCursor = row * SIZE + col;
+    mTouchPending = false;
     invalidate();
 }
 
@@ -270,11 +272,12 @@ void GomokuView::confirm() {
     const int r = mCursor / SIZE;
     const int c = mCursor % SIZE;
     if (mMode == MODE_AI && mCurrentPlayer != 1) return;
+    mTouchPending = false;
     place(r, c);
 }
 
 bool GomokuView::onTouchEvent(cdroid::MotionEvent& evt) {
-    if (evt.getAction() != cdroid::MotionEvent::ACTION_UP) return true;
+    if (evt.getActionMasked() != cdroid::MotionEvent::ACTION_UP) return true;
     if (mResult != 0) {
         reset();
         return true;
@@ -297,8 +300,17 @@ bool GomokuView::onTouchEvent(cdroid::MotionEvent& evt) {
     const int row = static_cast<int>(std::lround(y / cell));
     if (!inBoard(row, col)) return true;
 
-    mCursor = row * SIZE + col;
-    place(row, col);
+    const int index = row * SIZE + col;
+    if (mTouchPending && mCursor == index) {
+        // 第二次点击同一位置才确认落子，避免误触放错
+        mTouchPending = false;
+        place(row, col);
+        return true;
+    }
+    if (at(row, col) != 0) return true;     // 已有棋子的位置不作为待落点
+    mCursor = index;
+    mTouchPending = true;
+    invalidate();
     return true;
 }
 
@@ -394,6 +406,13 @@ void GomokuView::onDraw(cdroid::Canvas& canvas) {
     if (mResult == 0) {
         const double cx = gx + (mCursor % SIZE) * cell;
         const double cy = gy + (mCursor / SIZE) * cell;
+        if (mTouchPending) {
+            // 待确认落点：显示半透明预览棋子
+            canvas.begin_new_path();
+            canvas.arc(cx, cy, cell * 0.38, 0, 2.0 * M_PI);
+            canvas.set_color(mCurrentPlayer == 1 ? 0x8839E6FFu : 0x88FF4FA3u);
+            canvas.fill();
+        }
         drawRoundRect(canvas, cx - cell * 0.5, cy - cell * 0.5, cell, cell, cell * 0.16);
         canvas.set_color(ARGB_YELLOW);
         canvas.set_line_width(std::max(2.0, side * 0.006));
@@ -403,6 +422,6 @@ void GomokuView::onDraw(cdroid::Canvas& canvas) {
         if (mResult == 3) title = "DRAW";
         else if (mMode == MODE_AI) title = mResult == 1 ? "YOU WIN" : "AI WINS";
         else title = mResult == 1 ? "X WINS" : "O WINS";
-        drawOverlay(canvas, left, top, side, side, title, "按回车 / 点击棋盘 重新开始");
+        drawOverlay(canvas, left, top, side, side, title, "点击棋盘 / 回车 重新开始");
     }
 }

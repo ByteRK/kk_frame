@@ -25,7 +25,7 @@ EggGameInfo Egg2048Game::info() {
     info.name = "2048";
     info.category = "益智";
     info.desc = "合并数字方块";
-    info.hint = "方向键 / WASD 移动";
+    info.hint = "滑动 / 方向键移动";
     info.icon = "2048";
     info.accent = egg::style::ARGB_YELLOW;
     return info;
@@ -43,7 +43,7 @@ void Egg2048Game::buildUI() {
 
     mBoard = new Game2048View(0, 0);
     GamePanel panel = createGamePanel("2048", "滑动合并数字", "得分", "最高",
-        "方向键 / WASD 移动方块\nESC 返回游戏列表");
+        "滑动棋盘 / 方向键移动方块\n合并相同数字，挑战 2048");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mBestText = panel.extraValue;

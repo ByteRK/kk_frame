@@ -196,6 +196,6 @@ void WhackView::onDraw(cdroid::Canvas& canvas) {
     }
 
     if (mGameOver) {
-        drawOverlay(canvas, left, top, side, side, "TIME UP", "按回车 / 点击棋盘 重新开始");
+        drawOverlay(canvas, left, top, side, side, "TIME UP", "点击棋盘 / 回车 重新开始");
     }
 }

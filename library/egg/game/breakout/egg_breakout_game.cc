@@ -24,7 +24,7 @@ EggGameInfo EggBreakoutGame::info() {
     info.name = "打砖块";
     info.category = "街机";
     info.desc = "弹球击碎砖块";
-    info.hint = "← → / A D 移动挡板";
+    info.hint = "拖动 / ← → 移动挡板";
     info.icon = "BREAK";
     info.accent = egg::style::ARGB_CYAN;
     return info;
@@ -44,7 +44,7 @@ void EggBreakoutGame::buildUI() {
 
     mView = new BreakoutView(0, 0);
     GamePanel panel = createGamePanel("打砖块", "BREAKOUT", "得分", "生命",
-        "← → / A D 移动挡板\n拖动棋盘也可移动挡板\nESC 返回游戏列表");
+        "拖动棋盘 / ← → 移动挡板\n击碎全部砖块，别让球落下");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mLivesText = panel.extraValue;
@@ -96,7 +96,7 @@ void EggBreakoutGame::onTick() {
 }
 
 void EggBreakoutGame::updateState(int score, int lives) {
-    if (mSubtitle && lives == 0) mSubtitle->setText("游戏结束了！按回车重开");
+    if (mSubtitle && lives == 0) mSubtitle->setText("游戏结束了！点击棋盘重开");
     else if (mSubtitle && score == 0 && lives == 3) mSubtitle->setText("BREAKOUT");
     if (mScoreText) mScoreText->setText(std::to_string(score));
     if (mLivesText) mLivesText->setText(std::to_string(lives));

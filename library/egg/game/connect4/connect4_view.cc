@@ -39,6 +39,7 @@ void Connect4View::reset() {
     mCursor = COLS / 2;
     mResult = 0;
     mCurrentPlayer = 1;
+    mTouchPending = false;
     notifyState();
     invalidate();
 }
@@ -192,16 +193,18 @@ void Connect4View::drop(int col) {
 void Connect4View::moveCursor(int dx) {
     if (mResult != 0) return;
     mCursor = std::max(0, std::min(COLS - 1, mCursor + dx));
+    mTouchPending = false;
     invalidate();
 }
 
 void Connect4View::confirm() {
     if (mResult != 0) return;
+    mTouchPending = false;
     drop(mCursor);
 }
 
 bool Connect4View::onTouchEvent(cdroid::MotionEvent& evt) {
-    if (evt.getAction() != cdroid::MotionEvent::ACTION_UP) return true;
+    if (evt.getActionMasked() != cdroid::MotionEvent::ACTION_UP) return true;
     if (mResult != 0) {
         reset();
         return true;
@@ -218,9 +221,17 @@ bool Connect4View::onTouchEvent(cdroid::MotionEvent& evt) {
     const double x = evt.getX() - (left + margin);
     const double y = evt.getY() - (top + margin);
     if (x < 0 || y < 0 || x >= cellW * COLS || y >= cellH * ROWS) return true;
-    const int col = static_cast<int>(x / cellW);
-    mCursor = std::max(0, std::min(COLS - 1, col));
-    drop(mCursor);
+    const int col = std::max(0, std::min(COLS - 1, static_cast<int>(x / cellW)));
+    if (mTouchPending && mCursor == col) {
+        // 第二次点击同一列才确认落子，避免误触放错
+        mTouchPending = false;
+        drop(col);
+        return true;
+    }
+    if (dropRow(col) < 0) return true;      // 该列已满，不作为待落点
+    mCursor = col;
+    mTouchPending = true;
+    invalidate();
     return true;
 }
 
@@ -271,11 +282,26 @@ void Connect4View::onDraw(cdroid::Canvas& canvas) {
         canvas.set_color(ARGB_YELLOW);
         canvas.set_line_width(std::max(2.0, side * 0.006));
         canvas.stroke();
+        if (mTouchPending) {
+            // 待确认落点：在落点行显示半透明预览棋子
+            const int row = dropRow(mCursor);
+            if (row >= 0) {
+                const double cx = gx + (mCursor + 0.5) * cellW;
+                const double cy = gy + (row + 0.5) * cellH;
+                canvas.begin_new_path();
+                canvas.arc(cx, cy, radius, 0, 2.0 * M_PI);
+                canvas.set_color(mCurrentPlayer == 1 ? 0x8839E6FFu : 0x88FF4FA3u);
+                canvas.fill_preserve();
+                canvas.set_color(ARGB_YELLOW);
+                canvas.set_line_width(std::max(1.0, side * 0.004));
+                canvas.stroke();
+            }
+        }
     } else {
         std::string title;
         if (mResult == 3) title = "DRAW";
         else if (mMode == MODE_AI) title = mResult == 1 ? "YOU WIN" : "AI WINS";
         else title = mResult == 1 ? "X WINS" : "O WINS";
-        drawOverlay(canvas, left, top, side, side, title, "按回车 / 点击棋盘 重新开始");
+        drawOverlay(canvas, left, top, side, side, title, "点击棋盘 / 回车 重新开始");
     }
 }

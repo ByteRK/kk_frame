@@ -28,7 +28,7 @@ EggGameInfo EggPacmanGame::info() {
     info.name = "吃豆人";
     info.category = "街机";
     info.desc = "吃掉豆子躲避幽灵";
-    info.hint = "方向键 / 滑动移动";
+    info.hint = "滑动 / 方向键移动";
     info.icon = "PACMAN";
     info.accent = egg::style::ARGB_YELLOW;
     return info;
@@ -47,7 +47,7 @@ void EggPacmanGame::buildUI() {
 
     mView = new PacmanView(0, 0);
     GamePanel panel = createGamePanel("吃豆人", "PAC-MAN", "得分", "生命",
-        "方向键 / WASD 移动\n触摸滑动也可转向\n吃光豆子过关，能量豆可反吃幽灵");
+        "滑动 / 方向键移动\n吃光豆子过关，能量豆可反吃幽灵");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mLivesText = panel.extraValue;

@@ -215,6 +215,6 @@ void MemoryView::onDraw(cdroid::Canvas& canvas) {
         canvas.set_line_width(px(3));
         canvas.stroke();
     } else {
-        drawOverlay(canvas, left, top, side, side, "YOU WIN", "按回车 / 点击棋盘 重新开始");
+        drawOverlay(canvas, left, top, side, side, "YOU WIN", "点击棋盘 / 回车 重新开始");
     }
 }

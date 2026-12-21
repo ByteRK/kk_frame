@@ -48,7 +48,7 @@ void EggDinoGame::buildUI() {
 
     mView = new DinoView(0, 0);
     GamePanel panel = createGamePanel("恐龙快跑", "DINO RUN", "得分", "最高",
-        "点击屏幕 / 空格 跳跃\n跳过迎面而来的仙人掌\nESC 返回游戏列表");
+        "点击屏幕 / 空格 跳跃\n跳过迎面而来的仙人掌");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mBestText = panel.extraValue;

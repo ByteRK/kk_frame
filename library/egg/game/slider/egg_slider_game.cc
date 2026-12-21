@@ -28,7 +28,7 @@ EggGameInfo EggSliderGame::info() {
     info.name = "数字华容道";
     info.category = "益智";
     info.desc = "滑动数字拼回顺序";
-    info.hint = "方向键移动方块";
+    info.hint = "点击 / 滑动移动方块";
     info.icon = "SLIDE";
     info.accent = egg::style::ARGB_CYAN;
     return info;
@@ -47,7 +47,7 @@ void EggSliderGame::buildUI() {
 
     mView = new SliderView(0, 0);
     GamePanel panel = createGamePanel("数字华容道", "SLIDE PUZZLE", "步数", "用时",
-        "方向键 / WASD 滑动方块\n点击或滑动移动数字块\nESC 返回游戏列表");
+        "点击数字块或滑动棋盘移动\n把数字按顺序排好");
     mSubtitle = panel.subtitle;
     mMovesText = panel.scoreValue;
     mTimeText = panel.extraValue;

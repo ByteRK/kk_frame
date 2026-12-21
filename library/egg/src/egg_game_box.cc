@@ -271,10 +271,10 @@ void EggGameBox::buildSelectLayer() {
         llp(text)->setMargins(px(8), 0, px(18), 0);
         hints->addView(text);
     };
-    addHint("↑ ↓ ← → / WASD", "选择");
+    addHint("TAP", "选分类 / 翻页 / 开始游戏");
+    addHint("↑ ↓ ← → / WASD", "移动选择");
     addHint("ENTER", "开始");
     addHint("M", "切换分类");
-    addHint("TAP", "进入游戏");
     addHint("ESC / 右上角", "退出");
     console->addView(hints);
 
@@ -299,7 +299,7 @@ void EggGameBox::buildGameLayer() {
     btnLp->setMargins(px(24), px(20), 0, 0);
     mGameLayer->addView(mMenuBtn, btnLp);
 
-    TextView* tip = createText("ESC 返回菜单", px(14), ARGB_TEXT_DIM, "@font/regular");
+    TextView* tip = createText("点左上角返回菜单 / ESC", px(14), ARGB_TEXT_DIM, "@font/regular");
     RelativeLayout::LayoutParams* tipLp = new RelativeLayout::LayoutParams(
         LayoutParams::WRAP_CONTENT, LayoutParams::WRAP_CONTENT);
     tipLp->addRule(RelativeLayout::ALIGN_PARENT_START);

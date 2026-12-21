@@ -29,7 +29,7 @@ EggGameInfo EggRacerGame::info() {
     info.name = "赛车躲避";
     info.category = "街机";
     info.desc = "切换车道躲避车辆";
-    info.hint = "← → / 点击左右变道";
+    info.hint = "点击 / 滑动变道";
     info.icon = "RACER";
     info.accent = egg::style::ARGB_ORANGE;
     return info;
@@ -48,7 +48,7 @@ void EggRacerGame::buildUI() {
 
     mView = new RacerView(0, 0);
     GamePanel panel = createGamePanel("赛车躲避", "LANE RACER", "得分", "最高",
-        "← → / A D 切换车道\n触摸左右滑动或点击变道\nESC 返回游戏列表");
+        "左右滑动或点击车道变道\n躲开来车，行驶越远越好");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mBestText = panel.extraValue;

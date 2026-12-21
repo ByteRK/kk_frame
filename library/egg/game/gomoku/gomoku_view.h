@@ -62,6 +62,7 @@ private:
     int  mResult{ 0 };
     int  mMode{ MODE_AI };
     int  mCurrentPlayer{ 1 };
+    bool mTouchPending{ false };
     OnStateChange mOnStateChange{ nullptr };
 };
 

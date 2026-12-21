@@ -28,7 +28,7 @@ EggGameInfo EggMemoryGame::info() {
     info.name = "记忆翻牌";
     info.category = "益智";
     info.desc = "翻开卡片配对消除";
-    info.hint = "方向键 / 回车翻牌";
+    info.hint = "点击卡片翻牌";
     info.icon = "PAIR";
     info.accent = egg::style::ARGB_BLUE;
     return info;
@@ -48,7 +48,7 @@ void EggMemoryGame::buildUI() {
 
     mView = new MemoryView(0, 0);
     GamePanel panel = createGamePanel("记忆翻牌", "MEMORY MATCH", "步数", "配对",
-        "方向键 / WASD 移动光标\n回车 / 点击卡片翻牌\nESC 返回游戏列表");
+        "点击卡片翻牌 / 方向键移动\n记住图案，翻出全部配对");
     mSubtitle = panel.subtitle;
     mMovesText = panel.scoreValue;
     mPairsText = panel.extraValue;

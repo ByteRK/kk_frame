@@ -69,8 +69,7 @@ private:
     int   mWave{ 1 };
     bool  mGameOver{ false };
     bool  mDragging{ false };
-    bool  mDragMoved{ false };
-    float mDownX{ 0.f };
+    bool  mAutoFire{ false };
     OnStateChange mOnStateChange{ nullptr };
 };
 

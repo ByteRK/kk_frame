@@ -48,7 +48,7 @@ void EggStackGame::buildUI() {
 
     mView = new StackView(0, 0);
     GamePanel panel = createGamePanel("叠方块", "STACK", "得分", "最高",
-        "点击屏幕 / 空格 落下方块\n重叠越多，塔叠得越高\nESC 返回游戏列表");
+        "点击屏幕 / 空格 落下方块\n重叠越多，塔叠得越高");
     mSubtitle = panel.subtitle;
     mScoreText = panel.scoreValue;
     mBestText = panel.extraValue;

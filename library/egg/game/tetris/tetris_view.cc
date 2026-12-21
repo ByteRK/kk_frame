@@ -206,6 +206,53 @@ void TetrisView::softDrop() {
     step();
 }
 
+bool TetrisView::onTouchEvent(cdroid::MotionEvent& evt) {
+    switch (evt.getActionMasked()) {
+    case cdroid::MotionEvent::ACTION_DOWN:
+        mDownX = evt.getX();
+        mDownY = evt.getY();
+        mTracking = true;
+        return true;
+    case cdroid::MotionEvent::ACTION_UP: {
+        if (!mTracking) return true;
+        mTracking = false;
+        if (mGameOver) {
+            reset();
+            return true;
+        }
+        const float dx = evt.getX() - mDownX;
+        const float dy = evt.getY() - mDownY;
+        const float side = static_cast<float>(std::min(getWidth(), getHeight()));
+        const float threshold = std::max(24.f, side * 0.08f);
+        const float stepUnit = std::max(24.f, side * 0.12f);
+        if (std::fabs(dx) < threshold && std::fabs(dy) < threshold) {
+            // 轻点棋盘旋转方块
+            rotate();
+        } else if (std::fabs(dx) > std::fabs(dy)) {
+            // 水平滑动按距离移动多格
+            const int steps = std::min(static_cast<int>(COLS), std::max(1, static_cast<int>(std::fabs(dx) / stepUnit)));
+            for (int i = 0; i < steps; ++i) {
+                if (dx > 0) moveRight();
+                else moveLeft();
+            }
+        } else if (dy < 0) {
+            // 上滑旋转
+            rotate();
+        } else {
+            // 下滑软降，按距离下落多格
+            const int steps = std::min(static_cast<int>(ROWS), std::max(1, static_cast<int>(std::fabs(dy) / stepUnit)));
+            for (int i = 0; i < steps; ++i) softDrop();
+        }
+        return true;
+    }
+    case cdroid::MotionEvent::ACTION_CANCEL:
+        mTracking = false;
+        return true;
+    default:
+        return true;
+    }
+}
+
 void TetrisView::onDraw(cdroid::Canvas& canvas) {
     using namespace egg::style;
 
@@ -264,6 +311,6 @@ void TetrisView::onDraw(cdroid::Canvas& canvas) {
     }
 
     if (mGameOver) {
-        drawOverlay(canvas, boardX, boardY, boardW, boardH, "GAME OVER", "按回车 / 重新开始");
+        drawOverlay(canvas, boardX, boardY, boardW, boardH, "GAME OVER", "点击棋盘 / 回车 重新开始");
     }
 }
