@@ -232,6 +232,17 @@ void EggGameBox::buildSelectLayer() {
         px(18), ARGB_TEXT_DIM, "@font/bebas");
     llp(countText)->leftMargin = px(18);
     titleRow->addView(countText);
+
+    // 标题行撑满控制台，右侧提供触摸退出按钮（无按键产品也能退出彩蛋首页）
+    llp(titleRow)->width = LayoutParams::MATCH_PARENT;
+    View* spacer = new View(0, 0);
+    spacer->setLayoutParams(new LinearLayout::LayoutParams(0, 1, 1.0f));
+    titleRow->addView(spacer);
+    mExitBtn = createButton("退出", px(110), px(40));
+    mExitBtn->setOnClickListener([this](View&) {
+        if (mOnExit) mOnExit();
+    });
+    titleRow->addView(mExitBtn);
     console->addView(titleRow);
 
     // 分类卡片网格（4 列 x 2 行，每页 8 款；数据全部来自注册表）
@@ -264,7 +275,7 @@ void EggGameBox::buildSelectLayer() {
     addHint("ENTER", "开始");
     addHint("M", "切换分类");
     addHint("TAP", "进入游戏");
-    addHint("ESC", "退出");
+    addHint("ESC / 右上角", "退出");
     console->addView(hints);
 
     // 固定控制台宽度（原 WRAP_CONTENT 会按内容收缩，导致网格卡片拥挤、控件重叠）

@@ -42,6 +42,7 @@ private:
     cdroid::RelativeLayout* mSelectLayer{ nullptr };   // 游戏选择层
     cdroid::RelativeLayout* mGameLayer{ nullptr };     // 游戏运行层
     cdroid::TextView*       mMenuBtn{ nullptr };       // 游戏内返回菜单按钮
+    cdroid::TextView*       mExitBtn{ nullptr };       // 选择页退出按钮（触摸）
     EggGameGrid*            mGrid{ nullptr };          // 分类卡片网格选择页
     EggGame*                mCurrentGame{ nullptr };   // 当前游戏
     std::vector<GameSlot>   mSlots;                    // 已注册小游戏
